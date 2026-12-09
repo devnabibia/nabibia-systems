@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { getServices, sendInquiry, Service } from "./api";
 
 const products = [
-  { name: "PayFlow", type: "Fintech infrastructure", description: "Wallets, payments and transaction workflows designed for dependable digital finance.", href: "https://payflow-dashboard.onrender.com" },
+  { name: "PayFlow", type: "Fintech infrastructure", description: "Wallets, payments and transaction workflows designed for dependable digital finance.", href: "https://github.com/devnabibia/PayFlow" },
   { name: "TouchIn / Inventra", type: "Business operations", description: "Inventory, branch operations, sales and reporting in one connected workspace.", href: "https://touch-in.vercel.app" },
   { name: "Fursa", type: "Opportunity platform", description: "A digital bridge connecting people and businesses to practical opportunities.", href: "https://github.com/devnabibia/Fursa" },
   { name: "Finance Tracker", type: "Personal finance", description: "A clear view of income, spending and financial progress.", href: "https://github.com/devnabibia/finance_tracker" },
@@ -117,8 +117,8 @@ export default function App() {
 
         <section id="contact" className="contact-section">
           <div className="section-wrap contact-layout">
-            <div className="contact-copy"><p className="section-kicker">05 / HAVE A PROJECT?</p><h2>Let's build<br /><em>something that matters.</em></h2><p>Tell us what you're working on. Share the challenge, the idea or the system you want to improve. We'll take it from there.</p><a className="contact-email" href="mailto:hello@nabibia.co.ke">hello@nabibia.co.ke ↗</a><span className="contact-location">NAIROBI, KENYA · AVAILABLE WORLDWIDE</span></div>
-            <form className="inquiry-form" onSubmit={submit}>
+            <div className="contact-copy"><p className="section-kicker">05 / HAVE A PROJECT?</p><h2>Let's build<br /><em>something that matters.</em></h2><p>Tell us what you're working on. Share the challenge, the idea or the system you want to improve. We'll take it from there.</p><a className="contact-email" href="#contact-form">Tell us about your project ↗</a><span className="contact-location">NAIROBI, KENYA · AVAILABLE WORLDWIDE</span></div>
+            <form id="contact-form" className="inquiry-form" onSubmit={submit}>
               <label>Your name<input value={form.name} onChange={(e) => updateField("name", e.target.value)} autoComplete="name" placeholder="How should we call you?" required minLength={2} /></label>
               <label>Email address<input type="email" value={form.email} onChange={(e) => updateField("email", e.target.value)} autoComplete="email" placeholder="you@company.com" required /></label>
               <label>What do you need?<select value={form.service} onChange={(e) => updateField("service", e.target.value)}>{serviceOptions.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
