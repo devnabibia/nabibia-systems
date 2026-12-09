@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: nabibia-systems-app
+    runtime: go
+    region: frankfurt
+    plan: starter
+    branch: master
+    buildCommand: npm ci --prefix frontend && npm run build --prefix frontend && cd backend && go build -o ../app .
+    startCommand: ./app
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATA_FILE
+        value: /var/data/nabibia.json
+    disk:
+      name: nabibia-data
+      mountPath: /var/data
+      sizeGB: 1
