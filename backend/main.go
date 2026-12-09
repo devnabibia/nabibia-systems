@@ -2,7 +2,7 @@ package main
 
 import (
   "encoding/json"
-  "errors"
+  "io"
   "log"
   "net/http"
   "net/mail"
@@ -31,7 +31,7 @@ var dataPath string
 func persist() error { b,e:=json.MarshalIndent(db,"","  "); if e!=nil{return e}; if e=os.MkdirAll(filepath.Dir(dataPath),0755);e!=nil{return e}; tmp:=dataPath+".tmp"; if e=os.WriteFile(tmp,b,0600);e!=nil{return e}; return os.Rename(tmp,dataPath) }
 func load() { dataPath=os.Getenv("DATA_FILE"); if dataPath=="" { dataPath="data/nabibia.json" }; b,e:=os.ReadFile(dataPath); if e==nil { _=json.Unmarshal(b,&db) }; if db.NextInquiryID<1 {db.NextInquiryID=1}; if db.NextProjectID<1 {db.NextProjectID=1} }
 func jsonOut(w http.ResponseWriter, code int, v any) { w.Header().Set("Content-Type","application/json"); w.Header().Set("Cache-Control","no-store"); w.WriteHeader(code); _=json.NewEncoder(w).Encode(v) }
-func decode(r *http.Request,v any) error { r.Body=http.MaxBytesReader(nil,r.Body,1<<16); d:=json.NewDecoder(r.Body); d.DisallowUnknownFields(); return d.Decode(v) }
+func decode(r *http.Request,v any) error { r.Body=http.MaxBytesReader(nil,r.Body,1<<16); d:=json.NewDecoder(io.LimitReader(r.Body,1<<16)); d.DisallowUnknownFields(); return d.Decode(v) }
 func authorized(r *http.Request) bool { token:=os.Getenv("ADMIN_TOKEN"); return token!="" && r.Header.Get("Authorization")=="Bearer "+token }
 func admin(next http.HandlerFunc) http.HandlerFunc { return func(w http.ResponseWriter,r *http.Request){ if !authorized(r){jsonOut(w,401,map[string]string{"error":"Unauthorized."});return}; next(w,r) } }
 func main(){
