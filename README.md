@@ -1,30 +1,49 @@
 # Nabibia Systems
 
-A software company website.
+**Engineering What's Next.**
 
-React + TypeScript (Vite) front end, Go (net/http) API.
+Nabibia Systems is a software engineering company focused on practical digital products, fintech infrastructure, business systems and custom software.
 
-## Run it
+## Repository structure
 
-Terminal 1 (API, port 8080):
+- `frontend/` — React, TypeScript and Vite company website.
+- `backend/` — Go HTTP API for service information and project inquiries.
 
-    cd backend
-    go run .
+## Run locally
 
-Terminal 2 (web, port 5173):
+Start the API:
 
-    cd frontend
-    npm install
-    npm run dev
+```bash
+cd backend
+go run .
+```
 
-Open http://localhost:5173. Vite proxies /api to the Go server.
+In another terminal, start the website:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Vite proxies `/api` requests to the Go API on port 8080.
 
 ## API
 
-- GET  /api/health
-- GET  /api/services
-- POST /api/inquiries  {name, email, service, message}
-- GET  /api/inquiries  (header: Authorization: Bearer $ADMIN_TOKEN)
+- `GET /api/health` — health check.
+- `GET /api/services` — company service catalogue.
+- `POST /api/inquiries` — submit a project inquiry.
+- `GET /api/inquiries` — protected inquiry listing; requires `Authorization: Bearer $ADMIN_TOKEN`.
 
-Inquiries are stored in memory and reset when the server restarts. Swap the slice in
-backend/main.go for a database (e.g. Postgres) before production.
+Inquiry records are held in memory in this starter API and are lost when the process restarts. Configure durable database storage before relying on this endpoint for production lead management.
+
+## Deployment notes
+
+Deploy the frontend and backend as separate services unless your hosting platform is configured to build and serve both. Set the frontend API base/proxy to the public backend URL for separate deployments. The API listens on the platform-provided `PORT` environment variable (or 8080 locally).
+
+## Brand
+
+- Company: Nabibia Systems
+- Tagline: Engineering What's Next
+- Focus: software engineering, fintech, enterprise systems, SaaS and infrastructure
+- Location: Nairobi, Kenya
