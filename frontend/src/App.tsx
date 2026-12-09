@@ -1,136 +1,42 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { getServices, sendInquiry, Service } from "./api";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { clearToken, createProject, getInquiries, getOverview, getProjects, getToken, Inquiry, login, Overview, Project, saveToken, updateInquiry, updateProject } from "./api";
 
+type Page = "overview" | "inquiries" | "projects" | "products";
 const products = [
-  { name: "PayFlow", type: "Fintech infrastructure", description: "Wallets, payments and transaction workflows designed for dependable digital finance.", href: "https://github.com/devnabibia/PayFlow" },
-  { name: "TouchIn / Inventra", type: "Business operations", description: "Inventory, branch operations, sales and reporting in one connected workspace.", href: "https://touch-in.vercel.app" },
-  { name: "Fursa", type: "Opportunity platform", description: "A digital bridge connecting people and businesses to practical opportunities.", href: "https://github.com/devnabibia/Fursa" },
-  { name: "Finance Tracker", type: "Personal finance", description: "A clear view of income, spending and financial progress.", href: "https://github.com/devnabibia/finance_tracker" },
+  {name:"PayFlow",tag:"Fintech infrastructure",description:"Wallets, payment processing and transaction workflows.",url:"https://github.com/devnabibia/PayFlow",code:"PF",tone:"blue"},
+  {name:"Inventra",tag:"Business operations",description:"Inventory, branch operations, sales and reporting.",url:"https://touch-in.vercel.app",code:"IN",tone:"violet"},
+  {name:"Fursa",tag:"Opportunity platform",description:"A digital bridge connecting people and businesses to opportunities.",url:"https://github.com/devnabibia/Fursa",code:"FU",tone:"green"},
+  {name:"Finance Tracker",tag:"Personal finance",description:"A clear view of income, spending and financial progress.",url:"https://github.com/devnabibia/finance_tracker",code:"FT",tone:"amber"},
 ];
-
-const principles = [
-  ["Understand the problem", "We start with your workflows, users and business goals before choosing a technical solution."],
-  ["Build for real use", "We prioritize reliable foundations, clear interfaces, security and maintainable systems."],
-  ["Improve continuously", "We test, learn from usage and keep products evolving as your business grows."],
-];
-
-export default function App() {
-  const [services, setServices] = useState<Service[]>([]);
-  const [loadError, setLoadError] = useState("");
-  const [form, setForm] = useState({ name: "", email: "", service: "web", message: "" });
-  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [feedback, setFeedback] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    getServices().then((items) => {
-      setServices(items);
-      if (items.length) setForm((current) => ({ ...current, service: items[0].id }));
-    }).catch((error: Error) => setLoadError(error.message));
-  }, []);
-
-  const serviceOptions = useMemo(() => services.length ? services : [
-    { id: "web", name: "Web applications", summary: "", deliverables: [] },
-    { id: "mobile", name: "Mobile applications", summary: "", deliverables: [] },
-    { id: "api", name: "APIs and integrations", summary: "", deliverables: [] },
-  ], [services]);
-
-  function updateField(field: keyof typeof form, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStatus("sending");
-    setFeedback("");
-    try {
-      const result = await sendInquiry(form);
-      setFeedback(result.message);
-      setStatus("done");
-      setForm((current) => ({ ...current, name: "", email: "", message: "" }));
-    } catch (error) {
-      setFeedback(error instanceof Error ? error.message : "We couldn't send your message. Please try again.");
-      setStatus("error");
-    }
-  }
-
-  return (
-    <>
-      <header className="site-header">
-        <a className="brand" href="#home" aria-label="Nabibia Systems home">
-          <span className="brand-mark">N</span>
-          <span>NABIBIA <b>SYSTEMS</b></span>
-        </a>
-        <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>☰</button>
-        <nav className={menuOpen ? "navigation open" : "navigation"} aria-label="Main navigation">
-          <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-          <a href="#work" onClick={() => setMenuOpen(false)}>Our work</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-          <a className="nav-cta" href="#contact" onClick={() => setMenuOpen(false)}>Let's talk <span>↗</span></a>
-        </nav>
-      </header>
-
-      <main id="home">
-        <section className="hero">
-          <div className="hero-grid" aria-hidden="true"><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
-          <div className="hero-content">
-            <p className="eyebrow"><span className="eyebrow-dot" /> SOFTWARE ENGINEERING · DIGITAL PRODUCTS · SYSTEMS</p>
-            <h1>Engineering<br /><span>what's next.</span></h1>
-            <p className="hero-copy">We turn complex business challenges into useful digital products, dependable software and connected systems.</p>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#contact">Start a conversation <span>↗</span></a>
-              <a className="text-link" href="#work">Explore our work <span>↓</span></a>
-            </div>
-          </div>
-          <div className="hero-aside"><span className="aside-line" /><p>BUILT WITH PURPOSE.<br />ENGINEERED TO LAST.</p><span className="aside-index">01 — 04</span></div>
-          <div className="hero-bottom"><span>INDEPENDENT SOFTWARE COMPANY</span><span>NAIROBI, KENYA · WORKING EVERYWHERE</span></div>
-        </section>
-
-        <section className="intro section-wrap">
-          <p className="section-kicker">01 / WHAT WE BELIEVE</p>
-          <div><h2>Good technology should make work <em>simpler,</em> decisions clearer and businesses stronger.</h2><p className="intro-note">Nabibia Systems is a software engineering company focused on building practical technology for the way people and organizations operate.</p></div>
-        </section>
-
-        <section id="services" className="services-section section-wrap">
-          <div className="section-heading"><div><p className="section-kicker">02 / CAPABILITIES</p><h2>From first idea<br />to <em>production.</em></h2></div><p>Thoughtful engineering across the full product lifecycle — from architecture and design to launch and ongoing support.</p></div>
-          {loadError && <p className="notice error" role="status">Live service details are temporarily unavailable. You can still contact us below.</p>}
-          <div className="service-grid">
-            {serviceOptions.map((service, index) => (
-              <article className="service-card" key={service.id}><span className="card-number">0{index + 1}</span><div className="service-symbol">{["↗", "▦", "⌘", "◈", "↻"][index % 5]}</div><h3>{service.name}</h3><p>{service.summary || "Purpose-built technology shaped around your business needs."}</p><ul>{service.deliverables.map((item) => <li key={item}>{item}</li>)}</ul><a href="#contact" onClick={() => updateField("service", service.id)}>Discuss this service <span>↗</span></a></article>
-            ))}
-          </div>
-        </section>
-
-        <section id="work" className="work-section">
-          <div className="section-wrap">
-            <div className="section-heading"><div><p className="section-kicker">03 / SELECTED PRODUCTS</p><h2>Ideas made<br /><em>useful.</em></h2></div><p>We build products that solve operational and financial problems — and apply those lessons to every client engagement.</p></div>
-            <div className="product-list">
-              {products.map((product, index) => <article className="product-row" key={product.name}><span className="product-index">0{index + 1}</span><div className="product-main"><p>{product.type}</p><h3>{product.name}</h3><span>{product.description}</span></div><a href={product.href} target="_blank" rel="noreferrer" aria-label={"Explore " + product.name}>↗</a></article>)}
-            </div>
-          </div>
-        </section>
-
-        <section id="about" className="approach-section section-wrap">
-          <div><p className="section-kicker">04 / HOW WE WORK</p><h2>Clarity first.<br /><em>Craft always.</em></h2><p className="approach-copy">We believe the best software comes from understanding the people who use it. Our approach combines careful engineering with a practical view of business outcomes.</p></div>
-          <div className="principles">{principles.map(([title, description], index) => <article key={title}><span>0{index + 1}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div>
-        </section>
-
-        <section id="contact" className="contact-section">
-          <div className="section-wrap contact-layout">
-            <div className="contact-copy"><p className="section-kicker">05 / HAVE A PROJECT?</p><h2>Let's build<br /><em>something that matters.</em></h2><p>Tell us what you're working on. Share the challenge, the idea or the system you want to improve. We'll take it from there.</p><a className="contact-email" href="#contact-form">Tell us about your project ↗</a><span className="contact-location">NAIROBI, KENYA · AVAILABLE WORLDWIDE</span></div>
-            <form id="contact-form" className="inquiry-form" onSubmit={submit}>
-              <label>Your name<input value={form.name} onChange={(e) => updateField("name", e.target.value)} autoComplete="name" placeholder="How should we call you?" required minLength={2} /></label>
-              <label>Email address<input type="email" value={form.email} onChange={(e) => updateField("email", e.target.value)} autoComplete="email" placeholder="you@company.com" required /></label>
-              <label>What do you need?<select value={form.service} onChange={(e) => updateField("service", e.target.value)}>{serviceOptions.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
-              <label>Tell us about your project<textarea rows={5} value={form.message} onChange={(e) => updateField("message", e.target.value)} placeholder="A little about the challenge, goals and timeline..." required minLength={10} /></label>
-              <button className="button button-primary submit-button" disabled={status === "sending"}>{status === "sending" ? "Sending message…" : "Send your inquiry"} <span>↗</span></button>
-              {status !== "idle" && <p className={"form-feedback " + status} role={status === "error" ? "alert" : "status"}>{feedback}</p>}
-            </form>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer"><a className="brand footer-brand" href="#home"><span className="brand-mark">N</span><span>NABIBIA <b>SYSTEMS</b></span></a><p>Engineering What's Next.</p><span>© {new Date().getFullYear()} NABIBIA SYSTEMS. ALL RIGHTS RESERVED.</span><a href="#home" className="back-top">BACK TO TOP ↑</a></footer>
-    </>
-  );
+const statusLabels: Record<string,string> = {"new":"New","reviewing":"Reviewing","quoted":"Quoted","converted":"Converted","closed":"Closed","planning":"Planning","in-progress":"In progress","on-hold":"On hold","completed":"Completed"};
+function App(){
+ const [token,setToken]=useState(getToken()); const [loginToken,setLoginToken]=useState(""); const [page,setPage]=useState<Page>("overview");
+ const [overview,setOverview]=useState<Overview|null>(null); const [inquiries,setInquiries]=useState<Inquiry[]>([]); const [projects,setProjects]=useState<Project[]>([]);
+ const [busy,setBusy]=useState(false); const [error,setError]=useState(""); const [notice,setNotice]=useState("");
+ const [showProject,setShowProject]=useState(false); const [projectForm,setProjectForm]=useState({name:"",client:"",description:"",status:"planning",dueDate:""});
+ const refresh=useCallback(async()=>{if(!token)return;setBusy(true);setError("");try{const [o,i,p]=await Promise.all([getOverview(),getInquiries(),getProjects()]);setOverview(o);setInquiries(i);setProjects(p)}catch(e){setError(e instanceof Error?e.message:"Unable to load workspace.");if((e as Error).message==="Unauthorized."){clearToken();setToken("")}}finally{setBusy(false)}},[token]);
+ useEffect(()=>{if(token)void refresh()},[token,refresh]);
+ async function handleLogin(e:FormEvent){e.preventDefault();setError("");try{saveToken(loginToken);await login(loginToken);setToken(loginToken);setLoginToken("")}catch(err){clearToken();setError(err instanceof Error?err.message:"Sign in failed.")}}
+ async function changeInquiry(id:number,status:string){try{await updateInquiry(id,status);setInquiries(old=>old.map(x=>x.id===id?{...x,status}:x));setNotice("Inquiry updated.");void refresh()}catch(e){setError((e as Error).message)}}
+ async function changeProject(id:number,status:string){try{await updateProject(id,status);setProjects(old=>old.map(x=>x.id===id?{...x,status}:x));setNotice("Project updated.");void refresh()}catch(e){setError((e as Error).message)}}
+ async function submitProject(e:FormEvent){e.preventDefault();try{const created=await createProject(projectForm);setProjects(old=>[created,...old]);setProjectForm({name:"",client:"",description:"",status:"planning",dueDate:""});setShowProject(false);setNotice("Project created.");void refresh()}catch(err){setError((err as Error).message)}}
+ function logout(){clearToken();setToken("");setOverview(null);setInquiries([]);setProjects([])}
+ if(!token)return <div className="login-shell"><div className="login-panel"><div className="brand"><span className="brand-mark">N</span><span>NABIBIA <b>SYSTEMS</b></span></div><div className="login-copy"><span className="overline">ENGINEERING WHAT'S NEXT</span><h1>Your work.<br/><em>In one place.</em></h1><p>Sign in to the Nabibia Systems operations workspace.</p></div><form onSubmit={handleLogin}><label>Administrator access token<input type="password" value={loginToken} onChange={e=>setLoginToken(e.target.value)} placeholder="Enter your admin token" required autoComplete="current-password"/></label><button className="primary full" disabled={!loginToken.trim()}>Sign in <span>→</span></button>{error&&<p className="error-text">{error}</p>}</form><small>Protected workspace · Authorized team members only</small></div><div className="login-art"><div className="orb orb-one"/><div className="orb orb-two"/><span>NS / OPERATIONS</span><strong>Build with<br/>intent.</strong><p>Software · Systems · Possibility</p></div></div>;
+ return <div className="app-shell">
+  <aside className="sidebar"><a className="brand" href="#" onClick={e=>{e.preventDefault();setPage("overview")}}><span className="brand-mark">N</span><span>NABIBIA <b>SYSTEMS</b></span></a><div className="workspace-label">WORKSPACE</div><nav>{([{id:"overview",icon:"⌂",label:"Overview"},{id:"inquiries",icon:"✉",label:"Inquiries",count:overview?.newInquiries},{id:"projects",icon:"▤",label:"Projects"},{id:"products",icon:"◈",label:"Products"}] as const).map(item=><button key={item.id} className={page===item.id?"nav-item active":"nav-item"} onClick={()=>{setPage(item.id);setNotice("");setError("")}}><span className="nav-icon">{item.icon}</span>{item.label}{item.count? <b className="nav-count">{item.count}</b>:null}</button>)}</nav><div className="sidebar-bottom"><div className="user-avatar">N</div><div className="user-meta"><b>Nabibia Admin</b><span>Administrator</span></div><button className="logout" onClick={logout} title="Sign out">↗</button></div></aside>
+  <main className="main-area"><header className="topbar"><div><span className="crumb">NABIBIA SYSTEMS</span><span className="crumb-sep">/</span><span>{page[0].toUpperCase()+page.slice(1)}</span></div><div className="top-actions"><span className="live-dot"/> Workspace live <button onClick={()=>void refresh()} className="icon-button" title="Refresh data">↻</button></div></header>
+  <div className="page-content"><div className="page-heading"><div><span className="overline">OPERATIONS / {page.toUpperCase()}</span><h1>{page==="overview"?"Good to see you.":page==="inquiries"?"Project inquiries":page==="projects"?"Project workspace":"Product portfolio"}</h1><p>{page==="overview"?"Here's what's happening across Nabibia Systems.":page==="inquiries"?"Review incoming requests and keep every conversation moving.":page==="projects"?"Track delivery, ownership and upcoming milestones.":"Manage the products and platforms in the Nabibia Systems portfolio."}</p></div>{page==="projects"&&<button className="primary" onClick={()=>setShowProject(true)}>＋ New project</button>}</div>
+   {error&&<div className="alert error-alert">{error}<button onClick={()=>setError("")}>×</button></div>}{notice&&<div className="alert success-alert">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+   {busy&&!overview?<div className="loading">Loading your workspace…</div>:null}
+   {page==="overview"&&overview&&<><div className="metric-grid"><Metric label="Total inquiries" value={overview.totalInquiries} icon="✉" note="All incoming requests"/><Metric label="New inquiries" value={overview.newInquiries} icon="✳" note="Awaiting first review" accent/><Metric label="Active projects" value={overview.activeProjects} icon="▤" note="Currently in progress"/><Metric label="Completed projects" value={overview.completedProjects} icon="✓" note="Delivered successfully"/></div><div className="dashboard-grid"><section className="panel"><div className="panel-head"><div><span className="overline">INBOX</span><h2>Recent inquiries</h2></div><button className="subtle-link" onClick={()=>setPage("inquiries")}>View all →</button></div>{inquiries.length===0?<Empty title="No inquiries yet" body="New project requests will appear here."/>:<div className="compact-list">{inquiries.slice(0,5).map(i=><div className="compact-row" key={i.id}><div className="initials">{i.name.slice(0,1).toUpperCase()}</div><div className="row-main"><b>{i.name}</b><span>{i.service} · {i.email}</span></div><Status value={i.status}/></div>)}</div>}</section><section className="panel"><div className="panel-head"><div><span className="overline">DELIVERY</span><h2>Project snapshot</h2></div><button className="subtle-link" onClick={()=>setPage("projects")}>View all →</button></div>{projects.length===0?<Empty title="Your project board is clear" body="Create a project to start tracking delivery."/>:<div className="compact-list">{projects.slice(0,5).map(p=><div className="compact-row" key={p.id}><div className="project-glyph">▤</div><div className="row-main"><b>{p.name}</b><span>{p.client}</span></div><Status value={p.status}/></div>)}</div>}</section></div><section className="quick-actions"><div><span className="overline">QUICK ACCESS</span><h2>Keep work moving.</h2></div><button onClick={()=>setPage("inquiries")}>Review inquiries <span>→</span></button><button onClick={()=>{setPage("projects");setShowProject(true)}}>Create a project <span>→</span></button><button onClick={()=>setPage("products")}>View products <span>→</span></button></section></>}
+   {page==="inquiries"&&<section className="panel table-panel"><div className="panel-head"><div><span className="overline">CLIENT ACQUISITION</span><h2>All inquiries <small>{inquiries.length}</small></h2></div></div>{inquiries.length===0?<Empty title="Nothing in the inbox" body="Project inquiries submitted through your website will show up here."/>:<div className="table-wrap"><table><thead><tr><th>CONTACT</th><th>SERVICE</th><th>MESSAGE</th><th>RECEIVED</th><th>STATUS</th></tr></thead><tbody>{inquiries.map(i=><tr key={i.id}><td><b>{i.name}</b><a href={"mailto:"+i.email}>{i.email}</a></td><td>{i.service}</td><td className="message-cell">{i.message}</td><td>{new Date(i.createdAt).toLocaleDateString()}</td><td><select className="status-select" value={i.status} onChange={e=>void changeInquiry(i.id,e.target.value)}>{["new","reviewing","quoted","converted","closed"].map(s=><option key={s} value={s}>{statusLabels[s]}</option>)}</select></td></tr>)}</tbody></table></div>}</section>}
+   {page==="projects"&&<section className="panel table-panel"><div className="panel-head"><div><span className="overline">DELIVERY PIPELINE</span><h2>All projects <small>{projects.length}</small></h2></div></div>{projects.length===0?<Empty title="No projects created" body="Create your first project to start tracking client delivery."/>:<div className="table-wrap"><table><thead><tr><th>PROJECT</th><th>CLIENT</th><th>DESCRIPTION</th><th>DUE DATE</th><th>STATUS</th></tr></thead><tbody>{projects.map(p=><tr key={p.id}><td><b>{p.name}</b><span className="cell-muted">#{p.id}</span></td><td>{p.client}</td><td className="message-cell">{p.description||"—"}</td><td>{p.dueDate||"Not set"}</td><td><select className="status-select" value={p.status} onChange={e=>void changeProject(p.id,e.target.value)}>{["planning","in-progress","on-hold","completed"].map(s=><option key={s} value={s}>{statusLabels[s]}</option>)}</select></td></tr>)}</tbody></table></div>}</section>}
+   {page==="products"&&<div className="product-grid">{products.map(p=><article className="product-card" key={p.name}><div className={"product-icon "+p.tone}>{p.code}</div><span className="overline">{p.tag}</span><h2>{p.name}</h2><p>{p.description}</p><a href={p.url} target="_blank" rel="noreferrer">Open product <span>↗</span></a></article>)}</div>}
+  </div></main>
+  {showProject&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowProject(false)}}><form className="modal" onSubmit={submitProject}><div className="modal-head"><div><span className="overline">DELIVERY PIPELINE</span><h2>Create project</h2></div><button type="button" className="icon-button" onClick={()=>setShowProject(false)}>×</button></div><label>Project name<input required value={projectForm.name} onChange={e=>setProjectForm({...projectForm,name:e.target.value})} placeholder="e.g. Client portal"/></label><label>Client / organization<input required value={projectForm.client} onChange={e=>setProjectForm({...projectForm,client:e.target.value})} placeholder="Client name"/></label><label>Description<textarea rows={3} value={projectForm.description} onChange={e=>setProjectForm({...projectForm,description:e.target.value})} placeholder="What are we delivering?"/></label><div className="form-split"><label>Status<select value={projectForm.status} onChange={e=>setProjectForm({...projectForm,status:e.target.value})}><option value="planning">Planning</option><option value="in-progress">In progress</option><option value="on-hold">On hold</option><option value="completed">Completed</option></select></label><label>Target date<input type="date" value={projectForm.dueDate} onChange={e=>setProjectForm({...projectForm,dueDate:e.target.value})}/></label></div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowProject(false)}>Cancel</button><button className="primary">Create project →</button></div></form></div>}
+ </div>
 }
+function Metric({label,value,icon,note,accent=false}:{label:string;value:number;icon:string;note:string;accent?:boolean}){return <article className={"metric-card "+(accent?"metric-accent":"")}><div className="metric-top"><span>{label}</span><b>{icon}</b></div><strong>{value.toString().padStart(2,"0")}</strong><small>{note}</small></article>}
+function Status({value}:{value:string}){return <span className={"status status-"+value}>{statusLabels[value]||value}</span>}
+function Empty({title,body}:{title:string;body:string}){return <div className="empty-state"><span>✳</span><b>{title}</b><p>{body}</p></div>}
+export default App;
