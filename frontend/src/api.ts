@@ -24,3 +24,5 @@ export const updateInquiry = (id: number, status: string) => request<Inquiry>(`/
 export const getProjects = () => request<Project[]>("/api/admin/projects");
 export const createProject = (project: Omit<Project, "id" | "createdAt">) => request<Project>("/api/admin/projects", { method: "POST", body: JSON.stringify(project) });
 export const updateProject = (id: number, status: string) => request<Project>(`/api/admin/projects/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+
+export const sendInquiry = (input: InquiryInput) => request<{ id: number; message: string }>("/api/inquiries", { method: "POST", body: JSON.stringify(input) });
